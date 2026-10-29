@@ -160,7 +160,12 @@
     },
     {
       "source": "/trabaja-con-nosotros.html",
-      "destination": "/trabaja-con-nosotros",
+      "destination": "/contacto",
+      "permanent": true
+    },
+    {
+      "source": "/trabaja-con-nosotros",
+      "destination": "/contacto",
       "permanent": true
     }
   ],
