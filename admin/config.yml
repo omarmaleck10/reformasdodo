@@ -192,8 +192,8 @@ collections:
         label: "Datos de contacto"
         file: "content/config/contacto.md"
         fields:
-          - {label: "Teléfono", name: "telefono", widget: "string", default: "+34 632 632 439"}
+          - {label: "Teléfono", name: "telefono", widget: "string", default: "+34 631 275 431"}
           - {label: "Email", name: "email", widget: "string", default: "reformasintegrales.dodo@gmail.com"}
-          - {label: "WhatsApp (con prefijo internacional, sin +)", name: "whatsapp", widget: "string", default: "34632632439"}
+          - {label: "WhatsApp (con prefijo internacional, sin +)", name: "whatsapp", widget: "string", default: "34631275431"}
           - {label: "Dirección", name: "direccion", widget: "text", default: "Barriada San Diego 7, 5º C, 41015 Sevilla"}
           - {label: "Horario de atención", name: "horario", widget: "string", default: "Lunes a Viernes 8:00 - 19:00"}
