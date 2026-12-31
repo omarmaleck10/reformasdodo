@@ -1,0 +1,62 @@
+# Restaura el teléfono 632 632 439 en toda la web a partir del 24 de enero de 2027.
+# Se ejecuta solo el 24 de enero (hora de Madrid); si el cambio ya está hecho, no hace nada.
+# También se puede lanzar a mano: pestaña Actions → "Restaurar teléfono" → Run workflow.
+name: Restaurar teléfono
+
+on:
+  schedule:
+    - cron: "5 23 23 1 *"   # 24 ene 00:05 hora de Madrid (23 ene 23:05 UTC)
+    - cron: "5 7 24 1 *"    # repetición de seguridad: 24 ene 08:05 hora de Madrid
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar fecha (solo a partir del 24/01/2027)
+        id: fecha
+        run: |
+          HOY=$(TZ=Europe/Madrid date +%Y%m%d)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$HOY" -ge 20270124 ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Todavía no es 24 de enero de 2027 ($HOY). No se cambia nada."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sustituir 631 275 431 por 632 632 439
+        if: steps.fecha.outputs.ok == 'true'
+        run: |
+          python3 - << 'PY'
+          import os
+          def v(n):
+              a,b,c = n[:3], n[3:6], n[6:]
+              return [f"+34 {a} {b} {c}", f"+34{n}", f"34{n}", f"{a} {b} {c}", n]
+          pares = list(zip(v("631275431"), v("632632439")))
+          tot = 0
+          for d, dirs, files in os.walk("."):
+              dirs[:] = [x for x in dirs if x not in (".git", ".github")]
+              for f in files:
+                  p = os.path.join(d, f)
+                  try: s = open(p, encoding="utf-8").read()
+                  except Exception: continue
+                  o = s
+                  for a, b in pares:
+                      tot += s.count(a); s = s.replace(a, b)
+                  if s != o: open(p, "w", encoding="utf-8").write(s)
+          print(f"{tot} reemplazos")
+          PY
+
+      - name: Subir el cambio
+        if: steps.fecha.outputs.ok == 'true'
+        run: |
+          if git diff --quiet; then echo "Nada que cambiar: el teléfono ya estaba restaurado."; exit 0; fi
+          git config user.name "omarmaleck10"
+          git config user.email "omarmaleck10@gmail.com"
+          git commit -am "Restaurar teléfono 632 632 439 (24 de enero)"
+          git push
